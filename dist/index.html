@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公考备考系统 - 管理后台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-light: #f1f5f9;
+            --sidebar-bg: #1e293b;
+            --sidebar-hover: #334155;
+        }
+        * { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: var(--bg-light); margin: 0; }
+        
+        /* 登录页面 */
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+        }
+        .login-header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+        }
+        .login-header h2 { font-weight: 700; margin: 0; font-size: 1.8rem; }
+        .login-header p { opacity: 0.9; margin: 10px 0 0 0; }
+        .login-body { padding: 40px 30px; }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 0.2rem rgba(79,70,229,0.25); }
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(79,70,229,0.3); }
+
+        /* 主界面 */
+        .sidebar {
+            position: fixed; left: 0; top: 0; bottom: 0;
+            width: 260px;
+            background: var(--sidebar-bg);
+            color: white;
+            z-index: 1000;
+        }
+        .sidebar-brand {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .sidebar-nav { padding: 20px 16px; }
+        .nav-link {
+            color: #94a3b8;
+            padding: 12px 16px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .nav-link:hover { background: var(--sidebar-hover); color: white; }
+        .nav-link.active { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white; }
+        .nav-link i { font-size: 1.2rem; width: 20px; text-align: center; }
+        
+        .main-content { margin-left: 260px; min-height: 100vh; }
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .topbar h1 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0; }
+        .topbar p { color: var(--secondary); margin: 4px 0 0 0; }
+        .user-avatar {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        .content-area { padding: 30px; }
+
+        /* 统计卡片 */
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .stat-icon {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        .stat-card .stat-icon { background: rgba(79,70,229,0.1); color: var(--primary); }
+        .stat-card.success .stat-icon { background: rgba(16,185,129,0.1); color: var(--success); }
+        .stat-card.warning .stat-icon { background: rgba(245,158,11,0.1); color: var(--warning); }
+        .stat-value { font-size: 2rem; font-weight: 700; color: #1e293b; }
+        .stat-label { color: var(--secondary); font-size: 0.95rem; }
+
+        /* 数据表格 */
+        .data-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .data-card-header {
+            padding: 24px 28px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .data-card-header h3 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+        .table thead th {
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            padding: 16px;
+        }
+        .table tbody td { padding: 16px; vertical-align: middle; color: #334155; }
+        .table tbody tr:hover { background: #f8fafc; }
+        .badge { padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; }
+        .badge-success { background: rgba(16,185,129,0.1); color: var(--success); }
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-custom {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+        }
+        .btn-custom:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(79,70,229,0.3); color: white; }
+
+        /* 模态框 */
+        .modal-content { border-radius: 16px; border: none; }
+        .modal-header { background: #f8fafc; border-radius: 16px 16px 0 0; }
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* 选项输入框 */
+        .option-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .option-key {
+            width: 50px;
+            text-align: center;
+            font-weight: 700;
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+        }
+        .option-text {
+            flex: 1;
+        }
+        .btn-remove-option {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            transition: all 0.3s;
+        }
+        .btn-remove-option:hover {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-add-option {
+            background: #f1f5f9;
+            color: #64748b;
+            border: 2px dashed #cbd5e1;
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-add-option:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            color: #334155;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="loginApp" class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div style="font-size: 3rem; margin-bottom: 10px;">📚</div>
+                <h2>公考备考系统</h2>
+                <p>管理后台</p>
+            </div>
+            <div class="login-body">
+                <div class="alert alert-danger d-none" id="loginError"></div>
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label">手机号</label>
+                        <input type="text" class="form-control" id="loginPhone" required placeholder="请输入手机号">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">密码</label>
+                        <input type="password" class="form-control" id="loginPassword" required placeholder="请输入密码">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>登录
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主界面 -->
+    <div id="mainApp" style="display: none;">
+        <div class="sidebar">
+            <div class="sidebar-brand">📚 公考备考系统</div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-link active" data-page="dashboard">
+                    <i class="bi bi-speedometer2"></i> 仪表盘
+                </a>
+                <a href="#" class="nav-link" data-page="questions">
+                    <i class="bi bi-question-circle"></i> 题目管理
+                </a>
+                <a href="#" class="nav-link" data-page="users">
+                    <i class="bi bi-people"></i> 用户管理
+                </a>
+                <a href="#" class="nav-link" id="logoutBtn" style="margin-top: auto;">
+                    <i class="bi bi-box-arrow-right"></i> 退出登录
+                </a>
+            </nav>
+        </div>
+        <div class="main-content">
+            <div class="topbar">
+                <div>
+                    <h1 id="pageTitle">仪表盘</h1>
+                    <p id="pageDesc">欢迎回来，管理员</p>
+                </div>
+                <div class="user-avatar" id="userAvatar">A</div>
+            </div>
+            <div class="content-area">
+                <!-- 仪表盘 -->
+                <div id="page-dashboard" class="page active">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="bi bi-people"></i></div>
+                                <div class="stat-value" id="userCount">-</div>
+                                <div class="stat-label">用户总数</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card success">
+                                <div class="stat-icon"><i class="bi bi-file-text"></i></div>
+                                <div class="stat-value" id="questionCount">-</div>
+                                <div class="stat-label">题目总数</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card warning">
+                                <div class="stat-icon"><i class="bi bi-graph-up"></i></div>
+                                <div class="stat-value" id="practiceCount">-</div>
+                                <div class="stat-label">练习次数</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 题目管理 -->
+                <div id="page-questions" class="page">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3><i class="bi bi-question-circle me-2"></i>题目管理</h3>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <input type="text" class="form-control" id="questionKeyword" placeholder="搜索题目..." style="width: 200px;">
+                                <select class="form-select" id="questionModule" style="width: 150px;">
+                                    <option value="">全部模块</option>
+                                    <option value="1">言语理解</option>
+                                    <option value="2">数量关系</option>
+                                    <option value="3">判断推理</option>
+                                    <option value="4">资料分析</option>
+                                    <option value="5">常识判断</option>
+                                </select>
+                                <button class="btn btn-custom btn-action" onclick="loadQuestions()">
+                                    <i class="bi bi-search"></i> 搜索
+                                </button>
+                                <button class="btn btn-custom btn-action" data-bs-toggle="modal" data-bs-target="#questionModal" onclick="resetQuestionForm()">
+                                    <i class="bi bi-plus-lg"></i> 新增题目
+                                </button>
+                            </div>
+                        </div>
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr><th>ID</th><th>模块</th><th>题型</th><th>难度</th><th>答题数</th><th>正确率</th><th>状态</th><th>操作</th></tr>
+                            </thead>
+                            <tbody id="questionsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 用户管理 -->
+                <div id="page-users" class="page">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3><i class="bi bi-people me-2"></i>用户管理</h3>
+                            <div class="d-flex gap-2">
+                                <input type="text" class="form-control" id="userKeyword" placeholder="搜索用户..." style="width: 250px;">
+                                <button class="btn btn-custom btn-action" onclick="loadUsers()">
+                                    <i class="bi bi-search"></i> 搜索
+                                </button>
+                                <button class="btn btn-custom btn-action" data-bs-toggle="modal" data-bs-target="#userModal">
+                                    <i class="bi bi-plus-lg"></i> 新增用户
+                                </button>
+                            </div>
+                        </div>
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr><th>ID</th><th>手机号</th><th>昵称</th><th>考试类型</th><th>省份</th><th>状态</th><th>注册时间</th><th>操作</th></tr>
+                            </thead>
+                            <tbody id="usersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 题目模态框 -->
+    <div class="modal fade" id="questionModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>新增题目</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="questionForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">模块 <span class="text-danger">*</span></label>
+                                <select class="form-select" id="qModuleId" required>
+                                    <option value="">请选择</option>
+                                    <option value="1">言语理解</option>
+                                    <option value="2">数量关系</option>
+                                    <option value="3">判断推理</option>
+                                    <option value="4">资料分析</option>
+                                    <option value="5">常识判断</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">题型 <span class="text-danger">*</span></label>
+                                <select class="form-select" id="qType" required onchange="renderOptions()">
+                                    <option value="">请选择</option>
+                                    <option value="1">单选题</option>
+                                    <option value="2">多选题</option>
+                                    <option value="3">判断题</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">题目内容 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="qContent" rows="4" required placeholder="请输入题目内容"></textarea>
+                        </div>
+                        
+                        <!-- 动态选项区域 -->
+                        <div class="mb-3" id="optionsSection" style="display: none;">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-list-check me-1"></i>选项
+                                <span class="text-danger">*</span>
+                                <small class="text-muted ms-2">根据题型自动配置选项数量</small>
+                            </label>
+                            <div id="optionsContainer"></div>
+                            <button type="button" class="btn btn-add-option mt-2" onclick="addOption()">
+                                <i class="bi bi-plus-circle me-1"></i>添加选项
+                            </button>
+                        </div>
+
+                        <!-- 判断题提示 -->
+                        <div class="mb-3" id="judgeSection" style="display: none;">
+                            <label class="form-label fw-semibold">正确答案 <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="judgeAnswer" id="judgeTrue" value="A">
+                                    <label class="form-check-label" for="judgeTrue">✓ 正确</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="judgeAnswer" id="judgeFalse" value="B">
+                                    <label class="form-check-label" for="judgeFalse">✗ 错误</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 单选/多选答案 -->
+                        <div class="mb-3" id="answerSection" style="display: none;">
+                            <label class="form-label fw-semibold">正确答案 <span class="text-danger">*</span></label>
+                            <div id="answerContainer" class="d-flex flex-wrap gap-2"></div>
+                            <small class="text-muted">多选题可多选，按住 Ctrl/Cmd 点击</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">难度 <span class="text-danger">*</span></label>
+                            <select class="form-select" id="qDifficulty" required>
+                                <option value="1">⭐ 简单</option>
+                                <option value="2">⭐⭐ 较易</option>
+                                <option value="3" selected>⭐⭐⭐ 中等</option>
+                                <option value="4">⭐⭐⭐⭐ 较难</option>
+                                <option value="5">⭐⭐⭐⭐⭐ 困难</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">答案解析</label>
+                            <textarea class="form-control" id="qAnalysis" rows="3" placeholder="请输入答案解析（可选）"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-custom" onclick="saveQuestion()">
+                        <i class="bi bi-check-lg me-1"></i>保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户模态框 -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>新增用户</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">手机号</label>
+                            <input type="text" class="form-control" id="uPhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">密码</label>
+                            <input type="password" class="form-control" id="uPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">昵称</label>
+                            <input type="text" class="form-control" id="uNickname">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">考试类型</label>
+                                <input type="text" class="form-control" id="uExamType">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">省份</label>
+                                <input type="text" class="form-control" id="uExamProvince">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-custom" onclick="saveUser()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = '/api/v1';
+        let token = localStorage.getItem('admin_token');
+        let currentUser = null;
+        let optionCount = 4; // 默认 4 个选项
+
+        function checkAuth() {
+            if (token) {
+                document.getElementById('loginApp').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                loadDashboard();
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const phone = document.getElementById('loginPhone').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+            try {
+                const res = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, password })
+                });
+                const data = await res.json();
+                if (data.error) {
+                    errorEl.textContent = data.error;
+                    errorEl.classList.remove('d-none');
+                } else {
+                    token = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('admin_token', token);
+                    document.getElementById('userAvatar').textContent = (data.user.nickname || 'A')[0].toUpperCase();
+                    checkAuth();
+                }
+            } catch (err) {
+                errorEl.textContent = '登录失败：' + err.message;
+                errorEl.classList.remove('d-none');
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('admin_token');
+                location.reload();
+            }
+        });
+
+        document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = link.dataset.page;
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(`page-${page}`).classList.add('active');
+                const titles = {
+                    dashboard: { title: '仪表盘', desc: '系统概览和统计数据' },
+                    questions: { title: '题目管理', desc: '管理题库和试题' },
+                    users: { title: '用户管理', desc: '管理用户信息' }
+                };
+                document.getElementById('pageTitle').textContent = titles[page].title;
+                document.getElementById('pageDesc').textContent = titles[page].desc;
+                if (page === 'questions') loadQuestions();
+                if (page === 'users') loadUsers();
+            });
+        });
+
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`${API_BASE}/admin/stats/overview`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                document.getElementById('userCount').textContent = data.user_count || 0;
+                document.getElementById('questionCount').textContent = data.question_count || 0;
+                document.getElementById('practiceCount').textContent = data.practice_count || 0;
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadQuestions() {
+            try {
+                const keyword = document.getElementById('questionKeyword').value;
+                const moduleId = document.getElementById('questionModule').value;
+                const res = await fetch(`${API_BASE}/admin/questions?keyword=${keyword}&module_id=${moduleId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                const tbody = document.getElementById('questionsTable');
+                if (!data.questions || data.questions.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">暂无题目</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.questions.map(q => `
+                    <tr>
+                        <td><strong>#${q.id}</strong></td>
+                        <td><span class="badge bg-light text-dark">${getModuleName(q.module_id)}</span></td>
+                        <td>${getTypeName(q.type)}</td>
+                        <td>${'★'.repeat(q.difficulty || 3)}</td>
+                        <td>${(q.answer_count || 0).toLocaleString()}</td>
+                        <td>${(q.correct_rate || 0).toFixed(1)}%</td>
+                        <td><span class="badge badge-success">${q.status === 1 ? '上架' : '下架'}</span></td>
+                        <td><a href="#" class="text-primary me-2" onclick="deleteQuestion(${q.id});return false;">删除</a></td>
+                    </tr>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadUsers() {
+            try {
+                const keyword = document.getElementById('userKeyword').value;
+                const res = await fetch(`${API_BASE}/admin/users?keyword=${keyword}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                const tbody = document.getElementById('usersTable');
+                if (!data.users || data.users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">暂无用户</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.users.map(u => `
+                    <tr>
+                        <td><strong>#${u.id}</strong></td>
+                        <td>${u.phone}</td>
+                        <td>${u.nickname || '-'}</td>
+                        <td>${u.exam_type || '-'}</td>
+                        <td>${u.exam_province || '-'}</td>
+                        <td><span class="badge badge-success">${u.status === 1 ? '正常' : '禁用'}</span></td>
+                        <td>${new Date(u.created_at).toLocaleDateString()}</td>
+                        <td><a href="#" class="text-primary me-2" onclick="deleteUser(${u.id});return false;">删除</a></td>
+                    </tr>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        // 重置题目表单
+        function resetQuestionForm() {
+            document.getElementById('questionForm').reset();
+            document.getElementById('optionsSection').style.display = 'none';
+            document.getElementById('answerSection').style.display = 'none';
+            document.getElementById('judgeSection').style.display = 'none';
+            optionCount = 4;
+        }
+
+        // 渲染选项输入框
+        function renderOptions() {
+            const type = document.getElementById('qType').value;
+            const optionsSection = document.getElementById('optionsSection');
+            const answerSection = document.getElementById('answerSection');
+            const judgeSection = document.getElementById('judgeSection');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const answerContainer = document.getElementById('answerContainer');
+
+            if (!type) {
+                optionsSection.style.display = 'none';
+                answerSection.style.display = 'none';
+                judgeSection.style.display = 'none';
+                return;
+            }
+
+            // 判断题
+            if (type === '3') {
+                optionsSection.style.display = 'none';
+                answerSection.style.display = 'none';
+                judgeSection.style.display = 'block';
+                return;
+            }
+
+            // 单选题和多选题
+            optionsSection.style.display = 'block';
+            judgeSection.style.display = 'none';
+            answerSection.style.display = 'block';
+
+            // 单选题默认 4 个选项，多选题默认 4 个选项
+            optionCount = 4;
+            
+            // 生成选项输入框
+            const optionKeys = ['A', 'B', 'C', 'D', 'E', 'F'];
+            let html = '';
+            for (let i = 0; i < optionCount; i++) {
+                html += `
+                    <div class="option-item" data-index="${i}">
+                        <input type="text" class="form-control option-key" value="${optionKeys[i]}" readonly style="width: 50px; text-align: center; font-weight: 700;">
+                        <input type="text" class="form-control option-text" placeholder="请输入选项 ${optionKeys[i]} 的内容" data-key="${optionKeys[i]}">
+                        ${i >= 4 ? `<button type="button" class="btn btn-remove-option" onclick="removeOption(${i})"><i class="bi bi-x-lg"></i></button>` : ''}
+                    </div>
+                `;
+            }
+            optionsContainer.innerHTML = html;
+
+            // 生成答案选择
+            let answerHtml = '';
+            const answerKeys = type === '1' ? ['A', 'B', 'C', 'D', 'E', 'F'] : ['A', 'B', 'C', 'D', 'E', 'F'];
+            const inputType = type === '1' ? 'radio' : 'checkbox';
+            const inputName = type === '1' ? 'singleAnswer' : 'multiAnswer';
+            
+            for (let i = 0; i < optionCount; i++) {
+                answerHtml += `
+                    <div class="form-check">
+                        <input class="form-check-input" type="${inputType}" name="${inputName}" value="${answerKeys[i]}" id="answer${answerKeys[i]}">
+                        <label class="form-check-label" for="answer${answerKeys[i]}">${answerKeys[i]}</label>
+                    </div>
+                `;
+            }
+            answerContainer.innerHTML = answerHtml;
+        }
+
+        // 添加选项
+        function addOption() {
+            if (optionCount >= 6) {
+                alert('最多支持 6 个选项');
+                return;
+            }
+            const optionKeys = ['A', 'B', 'C', 'D', 'E', 'F'];
+            const optionsContainer = document.getElementById('optionsContainer');
+            const index = optionCount;
+            const html = `
+                <div class="option-item" data-index="${index}">
+                    <input type="text" class="form-control option-key" value="${optionKeys[index]}" readonly style="width: 50px; text-align: center; font-weight: 700;">
+                    <input type="text" class="form-control option-text" placeholder="请输入选项 ${optionKeys[index]} 的内容" data-key="${optionKeys[index]}">
+                    <button type="button" class="btn btn-remove-option" onclick="removeOption(${index})"><i class="bi bi-x-lg"></i></button>
+                </div>
+            `;
+            optionsContainer.insertAdjacentHTML('beforeend', html);
+            
+            // 更新答案选择
+            const answerContainer = document.getElementById('answerContainer');
+            const type = document.getElementById('qType').value;
+            const inputType = type === '1' ? 'radio' : 'checkbox';
+            const inputName = type === '1' ? 'singleAnswer' : 'multiAnswer';
+            const answerHtml = `
+                <div class="form-check">
+                    <input class="form-check-input" type="${inputType}" name="${inputName}" value="${optionKeys[index]}" id="answer${optionKeys[index]}">
+                    <label class="form-check-label" for="answer${optionKeys[index]}">${optionKeys[index]}</label>
+                </div>
+            `;
+            answerContainer.insertAdjacentHTML('beforeend', answerHtml);
+            
+            optionCount++;
+        }
+
+        // 移除选项
+        function removeOption(index) {
+            if (optionCount <= 2) {
+                alert('至少需要 2 个选项');
+                return;
+            }
+            const optionItem = document.querySelector(`.option-item[data-index="${index}"]`);
+            if (optionItem) optionItem.remove();
+            
+            const answerInput = document.getElementById(`answer${String.fromCharCode(65 + index)}`);
+            if (answerInput) answerInput.parentElement.remove();
+            
+            optionCount--;
+        }
+
+        // 保存题目
+        async function saveQuestion() {
+            const type = document.getElementById('qType').value;
+            if (!type) {
+                alert('请选择题型');
+                return;
+            }
+
+            let options = [];
+            let answer = '';
+
+            if (type === '3') {
+                // 判断题
+                const judgeAnswer = document.querySelector('input[name="judgeAnswer"]:checked');
+                if (!judgeAnswer) {
+                    alert('请选择正确答案');
+                    return;
+                }
+                options = [
+                    {key: 'A', text: '正确'},
+                    {key: 'B', text: '错误'}
+                ];
+                answer = judgeAnswer.value;
+            } else {
+                // 单选题/多选题
+                const optionInputs = document.querySelectorAll('.option-text');
+                let hasEmpty = false;
+                optionInputs.forEach((input, index) => {
+                    const key = String.fromCharCode(65 + index);
+                    const text = input.value.trim();
+                    if (!text) hasEmpty = true;
+                    options.push({key, text});
+                });
+                
+                if (hasEmpty) {
+                    alert('请填写所有选项内容');
+                    return;
+                }
+
+                if (type === '1') {
+                    // 单选题
+                    const singleAnswer = document.querySelector('input[name="singleAnswer"]:checked');
+                    if (!singleAnswer) {
+                        alert('请选择正确答案');
+                        return;
+                    }
+                    answer = singleAnswer.value;
+                } else {
+                    // 多选题
+                    const multiAnswers = document.querySelectorAll('input[name="multiAnswer"]:checked');
+                    if (multiAnswers.length === 0) {
+                        alert('请至少选择一个正确答案');
+                        return;
+                    }
+                    answer = Array.from(multiAnswers).map(el => el.value).sort().join('');
+                }
+            }
+
+            const data = {
+                module_id: parseInt(document.getElementById('qModuleId').value),
+                type: parseInt(type),
+                content: document.getElementById('qContent').value,
+                options: JSON.stringify(options),
+                answer: answer,
+                difficulty: parseInt(document.getElementById('qDifficulty').value),
+                analysis: document.getElementById('qAnalysis').value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/admin/questions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.error) {
+                    alert('保存失败：' + result.error);
+                } else {
+                    alert('保存成功！');
+                    bootstrap.Modal.getInstance(document.getElementById('questionModal')).hide();
+                    loadQuestions();
+                }
+            } catch (err) {
+                alert('保存失败：' + err.message);
+            }
+        }
+
+        async function saveUser() {
+            try {
+                const data = {
+                    phone: document.getElementById('uPhone').value,
+                    password: document.getElementById('uPassword').value,
+                    nickname: document.getElementById('uNickname').value,
+                    exam_type: document.getElementById('uExamType').value,
+                    exam_province: document.getElementById('uExamProvince').value
+                };
+                const res = await fetch(`${API_BASE}/admin/users`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.error) { alert('保存失败：' + result.error); }
+                else {
+                    alert('保存成功！');
+                    bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+                    loadUsers();
+                }
+            } catch (err) { alert('保存失败：' + err.message); }
+        }
+
+        async function deleteQuestion(id) {
+            if (!confirm('确定删除？')) return;
+            await fetch(`${API_BASE}/admin/questions/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+            loadQuestions();
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('确定删除？')) return;
+            await fetch(`${API_BASE}/admin/users/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+            loadUsers();
+        }
+
+        function getModuleName(id) { return {1:'言语理解',2:'数量关系',3:'判断推理',4:'资料分析',5:'常识判断'}[id] || id; }
+        function getTypeName(id) { return {1:'单选',2:'多选',3:'判断'}[id] || id; }
+
+        checkAuth();
+    </script>
+</body>
+</html>
